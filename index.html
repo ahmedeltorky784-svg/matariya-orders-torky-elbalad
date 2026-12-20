@@ -709,21 +709,6 @@
     applyUI();
   </script>
 
-    const LOCK_PUBLIC_ADMIN = new URLSearchParams(location.search).get("owner") !== "1" && !["127.0.0.1","localhost"].includes(location.hostname);
-    if (LOCK_PUBLIC_ADMIN && typeof adminLoginBox !== "undefined") {
-      adminLoginBox.innerHTML = '<div class="err">وضع المشاهدة فقط — التعديل متاح لصاحب التطبيق فقط.</div>';
-    }
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-
-    const gCtx = gameCanvas.getContext("2d");
-    let lane = 1, obstacles = [], gScoreVal = 0, gOver = false, gLoop = null;
-    const laneX = [65, 190, 315];
-
-    function resetGame() {
-      
-    syncOnlineGate();
+    
     </body>
 </html>
