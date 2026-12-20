@@ -1,0 +1,11 @@
+{
+  "name": "طلبات المطرية دقهلية في مكان واحد",
+  "short_name": "طلبات المطرية",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#991b1b",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

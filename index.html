@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>طلبات المطرية دقهلية في مكان واحد</title>
+  <style>
+    :root{
+      --bg:#0b0c10;--card:#141722;--card2:#1c2030;--txt:#f5f7fb;--muted:#9aa4b8;
+      --line:rgba(255,255,255,.12);--accent:#991b1b;--accent2:#dc2626;--ok:#16a34a
+    }
+    body.light{
+      --bg:#f3f4f8;--card:#ffffff;--card2:#eef1f7;--txt:#111827;--muted:#4b5563;
+      --line:rgba(17,24,39,.14);--accent:#7f1d1d;--accent2:#b91c1c;--ok:#15803d
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif}
+    body{margin:0;background:radial-gradient(circle at top,#241116,var(--bg) 55%);color:var(--txt);min-height:100vh}
+
+    /* Splash */
+    #splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at center,#2b0d14,#06070a 75%);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .4s ease}
+    #splash.hide{opacity:0;pointer-events:none}
+    .splash-card{text-align:center;border:1px solid rgba(255,255,255,.18);background:rgba(20,23,34,.92);padding:30px 24px;border-radius:28px;box-shadow:0 25px 80px rgba(0,0,0,.7);max-width:420px;width:100%}
+    .splash-art{font-size:52px;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+    .splash-art img{width:116px;height:116px;border-radius:24px;object-fit:contain;background:#0c0e14;border:2px solid rgba(255,255,255,.25)}
+    .splash-title{font-size:28px;font-weight:900}
+    .splash-sub{color:var(--muted);margin-top:8px;font-size:13.5px}
+
+    /* Header */
+    header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+    .brand{font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+    .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .btn{border:0;border-radius:12px;padding:9px 13px;font-weight:700;cursor:pointer;color:#fff;background:var(--accent);font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+    .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+    .btn.ok{background:var(--ok)}
+    .btn.dl{background:linear-gradient(135deg,#dc2626,#f59e0b);color:#0b0c10;font-weight:900;display:none;white-space:nowrap;flex-shrink:0}
+    .btn.dl.show{display:inline-flex}
+
+    /* Drawer */
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:120;display:none}
+    .drawer{position:fixed;top:0;right:-390px;width:min(380px,94vw);height:100vh;background:var(--card);border-left:1px solid var(--line);z-index:130;padding:18px;overflow:auto;transition:right .25s ease}
+    .drawer.open{right:0}
+    .drawer-backdrop.show{display:block}
+    .d-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:13px}
+    .d-box input,.d-box select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);margin-top:6px;font-size:13px}
+
+    .pass-box{position:relative;display:flex;align-items:center;margin-top:6px}
+    .pass-box input{padding-left:44px;margin-top:0}
+    .eye-ico{position:absolute;left:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 7px;cursor:pointer;font-size:12px}
+
+    .wrap{max-width:1100px;margin:0 auto;padding:14px}
+    .marquee{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(90deg,var(--accent),var(--card2));padding:10px 12px;margin-bottom:10px}
+    .marquee-track{display:flex;align-items:center;gap:14px;width:max-content;animation:scroll 22s linear infinite;font-weight:800;color:#fff}
+    .marquee.paused .marquee-track{animation-play-state:paused}
+    .m-slide{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;white-space:nowrap}
+    .m-slide img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+    @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(50%)}}
+
+    .slate{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px),var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+    .slate input{width:100%;background:transparent;border:0;color:var(--txt);font-size:15px;font-weight:700;outline:none}
+
+    /* Slider */
+    .slider-box{position:relative;width:100%;height:230px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0c0e14;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .slider-track{display:flex;height:100%;transition:transform .45s ease}
+    .slider-item{min-width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#241118,#0b0d12);padding:10px 44px 34px}
+    .slider-item img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;display:block}
+    .slider-cap{position:absolute;bottom:0;right:0;left:0;padding:6px 12px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;font-size:12.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .slider-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;border:0;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;z-index:2}
+    .slider-btn.prev{right:10px}.slider-btn.next{left:10px}
+    .slider-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+    .slider-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer}
+    .slider-dot.active{background:#fff;width:18px;border-radius:99px}
+
+    /* Big Categories */
+    .cats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+    .cat-big{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 14px;text-align:center;cursor:pointer;transition:.15s}
+    .cat-big:hover,.cat-big.active{border-color:var(--accent2);transform:translateY(-2px);background:var(--card2)}
+    .cat-big .big-ico{font-size:40px}
+    .cat-big .big-title{font-size:18px;font-weight:900;margin-top:8px}
+    .cat-big .big-cnt{font-size:12px;color:var(--muted);margin-top:4px}
+
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+    .toolbar input{flex:1;min-width:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:11px}
+    .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center;cursor:pointer;transition:.12s}
+    .tile:hover{transform:translateY(-2px);border-color:var(--accent2)}
+    .tile .thumb{width:100%;height:96px;border-radius:13px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+    .tile .thumb img{width:100%;height:100%;object-fit:cover}
+    .tile .name{font-size:13.5px;font-weight:800;margin-top:8px}
+    .tile .cat{font-size:11px;color:var(--muted);margin-top:2px}
+
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:150;display:none;align-items:center;justify-content:center;padding:14px}
+    .modal.show{display:flex}
+    .modal-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
+    .menu-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;margin-top:12px}
+    .menu-gallery img{width:100%;height:135px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+
+    .admin-panel{display:none;margin-top:8px}
+    .admin-panel.show{display:block}
+    .msg{font-size:12.5px;color:#4ade80;margin-top:8px;min-height:18px}
+    .err{font-size:12.5px;color:#f87171;margin-top:6px;min-height:18px}
+
+    /* Force Update Gate */
+    #updateGate{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#380d16,#07080d 75%);display:none;align-items:center;justify-content:center;padding:22px}
+    #updateGate.show{display:flex}
+    .gate-card{max-width:440px;width:100%;background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:28px 22px;text-align:center;box-shadow:0 28px 90px rgba(0,0,0,.78)}
+    .gate-ico{font-size:52px;margin-bottom:10px}
+    .gate-title{font-size:23px;font-weight:900;margin:0 0 8px}
+    .gate-sub{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0 0 18px}
+    .gate-ver{display:inline-block;background:var(--card2);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:16px}
+
+    #offlineGate{position:fixed;inset:0;z-index:2500;background:radial-gradient(circle at top,#2b0d14,#07080d 75%);display:none;align-items:center;justify-content:center;padding:16px}
+    #offlineGate.show{display:flex}
+    .off-card{max-width:440px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;text-align:center}
+    .off-title{font-size:20px;font-weight:900;margin:0 0 6px}
+    .off-fun{color:#fbbf24;font-weight:800;font-size:14px;margin:0 0 12px}
+    #gameCanvas{width:100%;height:260px;border-radius:16px;background:#12151f;border:1px solid var(--line);display:block}
+  </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#991b1b" />
+</head>
+<body>
+    <div id="offlineGate">
+    <div class="off-card">
+      <h2 class="off-title">اتصل بالانترنت يجميل❤️😉</h2>
+      <div class="off-fun">آتسل شوية علي وصول النت😂 — تركي البلد ☝🏼🤴🏻</div>
+      <canvas id="gameCanvas" width="380" height="260"></canvas>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+        <button class="btn sec" id="gLeft" type="button">⬅️ يسار</button>
+        <button class="btn sec" id="gRight" type="button">يمين ➡️</button>
+        <button class="btn ok" id="gRestart" type="button">إعادة السباق</button>
+        <button class="btn" id="retryNetBtn" type="button">إعادة فحص النت</button>
+      </div>
+      <div class="msg" id="gScore">النقاط: 0</div>
+    </div>
+  </div>
+  <div id="updateGate">
+    <div class="gate-card">
+      <div class="gate-ico">🔒</div>
+      <h2 class="gate-title">مطلوب تحديث التطبيق أولاً</h2>
+      <div class="gate-ver" id="gateVersion">v1.0</div>
+      <p class="gate-sub">يوجد إصدار جديد من <b>طلبات المطرية دقهلية في مكان واحد</b>. مش هتقدر تدخل التطبيق غير لما تحمّل التحديث الأول من قناة التليجرام.</p>
+      <a class="btn dl show" id="gateDownloadBtn" href="https://t.me/+p6S4bC1Cebg3N2I0" target="_blank" rel="noopener" style="width:100%;padding:13px 16px;font-size:15px">⬇ Download التحديث الآن</a>
+      <button class="btn sec" id="gateConfirmBtn" type="button" style="width:100%;margin-top:10px">تم التحديث — فتح التطبيق</button>
+      <div class="err" id="gateMsg"></div>
+    </div>
+  </div>
+
+  <div id="splash">
+    <div class="splash-card">
+      <div class="splash-art" id="splashArt">💀☝🏼</div>
+      <div class="splash-title" id="splashTitle">تركي المجال</div>
+      <div class="splash-sub" id="splashSub">طلبات المطرية دقهلية في مكان واحد — تركي البلد ☝🏼🤴🏻</div>
+      <button class="btn sec" id="skipSplashBtn" type="button" style="margin-top:16px">دخول الآن</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <button class="btn sec" id="menuBtn" aria-label="القائمة">☰</button>
+      <span id="appTitle">طلبات المطرية دقهلية في مكان واحد</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn dl" id="downloadBtn" href="https://t.me/+p6S4bC1Cebg3N2I0" target="_blank" rel="noopener">⬇ Download</a>
+      <span id="verBadge" style="font-size:11.5px;color:var(--muted)">v1.0</span>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 id="settingsTitle" style="margin:0">الإعدادات</h3>
+      <button class="btn sec" id="closeDrawer">✕</button>
+    </div>
+
+    <div class="d-box">
+      <b id="langLbl">اللغة</b>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn sec" id="langAr">العربية</button>
+        <button class="btn sec" id="langEn">English</button>
+      </div>
+    </div>
+
+    <div class="d-box">
+      <b id="themeLbl">المظهر</b>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn sec" id="themeDark">ليلي</button>
+        <button class="btn sec" id="themeLight">نهاري</button>
+      </div>
+    </div>
+
+    <div class="d-box">
+      <b id="hotlineLbl">الخط الساخن</b>
+      <div id="hotlineVal" style="margin-top:4px;color:#4ade80;font-weight:800">19000</div>
+    </div>
+
+    <div class="d-box">
+      <b id="emergLbl">أرقام الطوارئ</b>
+      <div id="emergVal" style="margin-top:4px;line-height:1.7">الإسعاف: 123 — الشرطة: 122 — المطافئ: 180</div>
+    </div>
+
+    <div class="d-box">
+      <b id="compLbl">شكوى التطبيق</b>
+      <div id="compVal" style="margin-top:4px">@A7med_mo7ammed1</div>
+      <input id="complaintInput" placeholder="اكتب شكواك..." />
+      <button class="btn ok" id="sendComplaintBtn" style="margin-top:8px;width:100%">إرسال</button>
+      <div class="msg" id="compMsg"></div>
+    </div>
+
+    <div class="d-box">
+      <b>🔐 لوحة الأدمن</b>
+      <div id="adminLoginBox">
+        <div class="pass-box">
+          <input id="adminPass" type="password" placeholder="باسورد الأدمن" autocomplete="off" />
+          <button type="button" class="eye-ico" data-eye="adminPass">👁️</button>
+        </div>
+        <button class="btn" id="adminLoginBtn" style="margin-top:8px;width:100%">دخول الأدمن</button>
+        <div class="err" id="adminErr"></div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel">
+        <b style="display:block;margin-top:6px">الشاشة المتحركة والصور</b>
+        <input id="slideText" type="text" placeholder="كلام الشاشة المتحركة..." />
+        <input id="slideImg" type="url" placeholder="رابط صورة (اختياري)" />
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <label class="btn sec" style="flex:1">رفع صورة<input id="slideFile" type="file" accept="image/*" hidden /></label>
+          <button class="btn ok" id="addSlideBtn" type="button" style="flex:1">إضافة للشاشة</button>
+          <button class="btn sec" id="toggleMarqueeBtn" type="button">إيقاف/تشغيل</button>
+          <button class="btn sec" id="clearSlidesBtn" type="button">مسح الشرائح</button>
+        </div>
+
+        <b style="display:block;margin-top:12px">إدارة الأماكن والمنيو</b>
+        <select id="admMode">
+          <option value="add">إضافة مكان/مندوب جديد</option>
+          <option value="edit">تعديل مكان موجود (أيقونة + منيو)</option>
+        </select>
+        <select id="admTargetSelect"></select>
+        <select id="admCat">
+          <option value="مطعم">مطعم</option>
+          <option value="صيدلية">صيدلية</option>
+          <option value="مندوب">مندوب</option>
+          <option value="خدمة">خدمة</option>
+        </select>
+        <input id="admName" placeholder="الاسم (مثال: مطعم البركة)" />
+        <input id="admPhone" placeholder="رقم الهاتف" />
+        <input id="admIconUrl" placeholder="رابط صورة الأيقونة (اختياري)" />
+        <label class="btn sec" style="margin-top:8px;width:100%">رفع صورة للأيقونة<input id="admIconFile" type="file" accept="image/*" hidden /></label>
+        <label class="btn sec" style="margin-top:6px;width:100%">إضافة صور المنيو (متعدد)<input id="admMenuFiles" type="file" accept="image/*" multiple hidden /></label>
+        <input id="admMenuUrls" placeholder="روابط صور المنيو مفصولة بفاصلة" />
+
+        <b style="display:block;margin-top:12px">شاشة الدخول والأرقام والتحديث</b>
+        <input id="admSplashTitle" placeholder="عنوان شاشة الدخول" />
+        <input id="admSplashSub" placeholder="النص الفرعي لشاشة الدخول" />
+        <input id="admSplashImgUrl" placeholder="رابط صورة/شعار الدخول" />
+        <label class="btn sec" style="margin-top:8px;width:100%">رفع صورة/شعار الدخول<input id="admSplashFile" type="file" accept="image/*" hidden /></label>
+        <input id="admHotline" placeholder="الخط الساخن" />
+        <input id="admEmerg" placeholder="أرقام الطوارئ" />
+        <input id="admComp" placeholder="شكاوى التطبيق" />
+        <input id="admVersion" placeholder="رقم الإصدار (مثال: v1.1)" />
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn ok" id="admSaveBtn" type="button" style="flex:1">حفظ ونشر للجميع</button>
+          <button class="btn dl show" id="admReleaseAllBtn" type="button">تحديث للكل</button>
+          <button class="btn sec" id="admTriggerDl" type="button">إظهار Download</button>
+          <button class="btn sec" id="admClearUpdateBtn" type="button">إلغاء التحديث الإجباري</button>
+          <button class="btn sec" id="admLogoutBtn" type="button">خروج</button>
+        </div>
+        <div class="msg" id="admMsg"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="wrap">
+    <div class="marquee" id="mediaMarquee">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <div class="slate">
+      <input id="slateInput" type="text" placeholder="شاشة جراية — اكتب هنا أي إعلان أو ملاحظة..." />
+    </div>
+
+    <div class="slider-box" id="sliderBox">
+      <div class="slider-track" id="sliderTrack"></div>
+      <button type="button" class="slider-btn prev" id="sliderPrev">‹</button>
+      <button type="button" class="slider-btn next" id="sliderNext">›</button>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+
+    <section class="cats-grid" id="catsGrid">
+      <div class="cat-big active" data-cat="مطعم"><div class="big-ico">🍽️</div><div class="big-title">مطاعم</div><div class="big-cnt" id="cntCatRest">0</div></div>
+      <div class="cat-big" data-cat="صيدلية"><div class="big-ico">💊</div><div class="big-title">صيدليات</div><div class="big-cnt" id="cntCatPharm">0</div></div>
+      <div class="cat-big" data-cat="مندوب"><div class="big-ico">🛵</div><div class="big-title">مناديب</div><div class="big-cnt" id="cntCatCourier">0</div></div>
+      <div class="cat-big" data-cat="خدمة"><div class="big-ico">⚡</div><div class="big-title">خدمات أخرى</div><div class="big-cnt" id="cntCatService">0</div></div>
+    </section>
+
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="ابحث داخل القسم المختار..." />
+      <button class="btn sec" id="showAllBtn" type="button">عرض الكل</button>
+    </div>
+
+    <section class="grid" id="iconsGrid"></section>
+  </main>
+
+  <div class="modal" id="itemModal">
+    <div class="modal-card">
+      <div id="mThumb" style="width:100%;height:160px;border-radius:16px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:46px;overflow:hidden"></div>
+      <h3 style="text-align:center;margin:10px 0 4px" id="mName"></h3>
+      <div style="text-align:center;color:var(--muted);font-size:13px" id="mMeta"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+        <a class="btn ok" id="mCall" href="tel:01000000000">اتصال</a>
+        <a class="btn" id="mWa" href="https://wa.me/201000000000" target="_blank" rel="noopener">واتساب</a>
+        <button class="btn sec" id="mClose">إغلاق</button>
+      </div>
+      <div style="margin-top:16px">
+        <b>صور المنيو</b>
+        <div class="menu-gallery" id="mMenuGallery"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "27/11";
+    const TG_UPDATE_URL = "https://t.me/+p6S4bC1Cebg3N2I0";
+    const KEY = "torky_delivery_v4";
+
+    const defaultItems = [
+      ...Array.from({ length: 12 }, (_, i) => ({ id: i + 1, cat: "مطعم", ico: "🍽️", iconImg: "", name: `مطعم ${i + 1}`, phone: `01000000${String(i + 1).padStart(2,"0")}`, menuImgs: [] })),
+      ...Array.from({ length: 10 }, (_, i) => ({ id: 100 + i + 1, cat: "صيدلية", ico: "💊", iconImg: "", name: `صيدلية ${i + 1}`, phone: `01100000${String(i + 1).padStart(2,"0")}`, menuImgs: [] })),
+      ...Array.from({ length: 10 }, (_, i) => ({ id: 200 + i + 1, cat: "مندوب", ico: "🛵", iconImg: "", name: `مندوب ${i + 1}`, phone: `01200000${String(i + 1).padStart(2,"0")}`, menuImgs: [] })),
+      ...Array.from({ length: 8 }, (_, i) => ({ id: 300 + i + 1, cat: "خدمة", ico: "⚡", iconImg: "", name: `خدمة ${i + 1}`, phone: `01500000${String(i + 1).padStart(2,"0")}`, menuImgs: [] }))
+    ];
+
+    let state = {
+      lang: "ar", theme: "dark", version: "v1.0", requiredVersion: "v1.0", forceUpdate: false, hasUpdate: false,
+      splashTitle: "تركي المجال", splashSub: "طلبات المطرية دقهلية في مكان واحد — تركي البلد ☝🏼🤴🏻", splashImg: "", splashEmoji: "💀☝🏼",
+      marquee: "طلبات المطرية دقهلية في مكان واحد — تركي المجال 💀☝🏼",
+      slides: [{ text: "طلبات المطرية دقهلية في مكان واحد", img: "" }],
+      slate: "", hotline: "19000", emerg: "الإسعاف: 123 — الشرطة: 122 — المطافئ: 180",
+      complaints: "@A7med_mo7ammed1", items: defaultItems, complaintInbox: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("torky_delivery_v3") || "null");
+      if (saved) state = { ...state, ...saved, items: saved.items?.length ? saved.items : defaultItems };
+    } catch (_) {}
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+      catch (_) { admMsg.textContent = "المساحة الممتلئة في المتصفح منعت حفظ الصور — قلل الصور أو استخدم رابط https."; return false; }
+    }
+
+    function compressImageFile(file, maxW = 800, quality = 0.72) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / (img.width || maxW));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((img.width || maxW) * scale));
+            canvas.height = Math.max(1, Math.round((img.height || maxW) * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(String(reader.result || ""));
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let activeCat = "مطعم", showAll = false, sliderIdx = 0, sliderTimer = null;
+    let pendingSlideImg = "", pendingIconImg = "", pendingMenuImgs = [], pendingSplashImg = "";
+
+    function applySplash() {
+      splashTitle.textContent = state.splashTitle || "تركي المجال";
+      splashSub.textContent = state.splashSub || "طلبات المطرية دقهلية في مكان واحد";
+      splashArt.innerHTML = state.splashImg
+        ? `<img src="${state.splashImg}" alt="شعار الدخول" onerror="this.parentElement.textContent='💀☝🏼'" />`
+        : (state.splashEmoji || "💀☝🏼");
+    }
+
+    function closeSplash() {
+      splash.classList.add("hide");
+      setTimeout(() => splash.style.display = "none", 420);
+    }
+
+    function renderMarquee() {
+      const list = state.slides?.length ? state.slides : [{ text: state.marquee, img: "" }];
+      const doubled = [...list, ...list];
+      marqueeTrack.innerHTML = doubled.map(s => `
+        <span class="m-slide">
+          ${s.img ? `<img src="${s.img}" alt="" onerror="this.style.display='none'" />` : "⚡"}
+          <span>${s.text || state.marquee}</span>
+        </span>
+      `).join("");
+      renderSlider();
+    }
+
+    function renderSlider() {
+      const list = state.slides?.length ? state.slides : [{ text: "طلبات المطرية دقهلية في مكان واحد", img: "" }];
+      if (sliderIdx >= list.length) sliderIdx = 0;
+      sliderTrack.innerHTML = list.map(s => `
+        <div class="slider-item">
+          ${s.img ? `<img src="${s.img}" alt="${s.text || ""}" />` : `<div style="font-size:20px;font-weight:900;padding:16px;text-align:center">${s.text || "طلبات المطرية دقهلية في مكان واحد"}</div>`}
+          ${s.img && s.text ? `<div class="slider-cap">${s.text}</div>` : ""}
+        </div>
+      `).join("");
+      sliderDots.innerHTML = list.map((_, i) => `<span class="slider-dot ${i === sliderIdx ? "active" : ""}" data-i="${i}"></span>`).join("");
+      updateSliderPos(list.length);
+      sliderDots.querySelectorAll(".slider-dot").forEach(d => d.onclick = () => { sliderIdx = Number(d.dataset.i); updateSliderPos(list.length); });
+      clearInterval(sliderTimer);
+      if (list.length > 1) sliderTimer = setInterval(() => { sliderIdx = (sliderIdx + 1) % list.length; updateSliderPos(list.length); }, 3000);
+    }
+
+    function updateSliderPos(len) {
+      sliderTrack.style.transform = `translateX(${sliderIdx * 100}%)`;
+      sliderDots.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === sliderIdx));
+    }
+
+    function updateCatCounts() {
+      cntCatRest.textContent = state.items.filter(x => x.cat === "مطعم").length;
+      cntCatPharm.textContent = state.items.filter(x => x.cat === "صيدلية").length;
+      cntCatCourier.textContent = state.items.filter(x => x.cat === "مندوب").length;
+      cntCatService.textContent = state.items.filter(x => x.cat === "خدمة").length;
+    }
+
+    function fillAdminSelect() {
+      admTargetSelect.innerHTML = state.items.map(it => `<option value="${it.id}">${it.cat}: ${it.name}</option>`).join("");
+    }
+
+    function renderGrid() {
+      const q = searchInput.value.trim().toLowerCase();
+      const list = state.items.filter(it => (showAll || it.cat === activeCat) && (!q || it.name.toLowerCase().includes(q) || it.phone.includes(q)));
+      iconsGrid.innerHTML = list.map(it => `
+        <div class="tile" data-id="${it.id}">
+          <div class="thumb">${it.iconImg ? `<img src="${it.iconImg}" alt="${it.name}" />` : (it.ico || "🍽️")}</div>
+          <div class="name">${it.name}</div>
+          <div class="cat">${it.cat} — منيو (${(it.menuImgs || []).length})</div>
+        </div>
+      `).join("");
+      iconsGrid.querySelectorAll(".tile").forEach(el => {
+        el.onclick = () => {
+          const it = state.items.find(x => x.id === Number(el.dataset.id));
+          if (!it) return;
+          mThumb.innerHTML = it.iconImg ? `<img src="${it.iconImg}" style="width:100%;height:100%;object-fit:cover" />` : (it.ico || "🍽️");
+          mName.textContent = it.name;
+          mMeta.textContent = `${it.cat} — ${it.phone}`;
+          mCall.href = `tel:${it.phone}`;
+          mWa.href = `https://wa.me/2${it.phone.replace(/^0/, "")}`;
+          const imgs = it.menuImgs || [];
+          mMenuGallery.innerHTML = imgs.length ? imgs.map(src => `<img src="${src}" alt="منيو ${it.name}" />`).join("") : `<div style="color:var(--muted);font-size:13px">لا توجد صور منيو مضافة بعد.</div>`;
+          itemModal.classList.add("show");
+        };
+      });
+    }
+
+    function applyUI() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      document.body.classList.toggle("light", state.theme === "light");
+      appTitle.textContent = state.lang === "ar" ? "طلبات المطرية دقهلية في مكان واحد" : "Matariya Dakahlia Orders in One Place";
+      settingsTitle.textContent = state.lang === "ar" ? "الإعدادات" : "Settings";
+      langLbl.textContent = state.lang === "ar" ? "اللغة" : "Language";
+      themeLbl.textContent = state.lang === "ar" ? "المظهر" : "Theme";
+      hotlineLbl.textContent = state.lang === "ar" ? "الخط الساخن" : "Hotline";
+      emergLbl.textContent = state.lang === "ar" ? "أرقام الطوارئ" : "Emergency Numbers";
+      compLbl.textContent = state.lang === "ar" ? "شكوى التطبيق" : "App Complaints";
+      slateInput.value = state.slate;
+      hotlineVal.textContent = state.hotline;
+      emergVal.textContent = state.emerg;
+      compVal.textContent = state.complaints;
+      verBadge.textContent = state.version;
+      downloadBtn.href = TG_UPDATE_URL;
+      downloadBtn.classList.toggle("show", Boolean(state.hasUpdate));
+      applySplash();
+      updateCatCounts();
+      renderMarquee();
+      renderGrid();
+      fillAdminSelect();
+    }
+
+    skipSplashBtn.onclick = closeSplash;
+    setTimeout(closeSplash, 1400);
+
+    menuBtn.onclick = () => { drawer.classList.add("open"); backdrop.classList.add("show"); };
+    closeDrawer.onclick = backdrop.onclick = () => { drawer.classList.remove("open"); backdrop.classList.remove("show"); };
+    mClose.onclick = () => itemModal.classList.remove("show");
+
+    sliderPrev.onclick = () => { const len = sliderTrack.children.length || 1; sliderIdx = (sliderIdx - 1 + len) % len; updateSliderPos(len); };
+    sliderNext.onclick = () => { const len = sliderTrack.children.length || 1; sliderIdx = (sliderIdx + 1) % len; updateSliderPos(len); };
+
+    langAr.onclick = () => { state.lang = "ar"; save(); applyUI(); };
+    langEn.onclick = () => { state.lang = "en"; save(); applyUI(); };
+    themeDark.onclick = () => { state.theme = "dark"; save(); applyUI(); };
+    themeLight.onclick = () => { state.theme = "light"; save(); applyUI(); };
+
+    document.querySelectorAll(".cat-big").forEach(el => {
+      el.onclick = () => { showAll = false; activeCat = el.dataset.cat; document.querySelectorAll(".cat-big").forEach(c => c.classList.toggle("active", c === el)); renderGrid(); };
+    });
+    showAllBtn.onclick = () => { showAll = true; document.querySelectorAll(".cat-big").forEach(c => c.classList.remove("active")); renderGrid(); };
+    searchInput.oninput = renderGrid;
+    slateInput.oninput = () => { state.slate = slateInput.value; save(); };
+
+    sendComplaintBtn.onclick = () => {
+      const txt = complaintInput.value.trim();
+      if (!txt) return;
+      state.complaintInbox.push({ txt, at: new Date().toISOString() });
+      complaintInput.value = "";
+      if (save()) compMsg.textContent = "تم تسجيل شكواك.";
+    };
+
+    document.querySelectorAll("[data-eye]").forEach(btn => {
+      btn.onclick = () => {
+        const inp = document.getElementById(btn.dataset.eye);
+        if (!inp) return;
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "🙈" : "👁️";
+      };
+    });
+
+    adminLoginBtn.onclick = () => {
+      if (adminPass.value.trim() === ADMIN_PASS) {
+        adminPass.value = "";
+        adminLoginBox.style.display = "none";
+        adminPanel.classList.add("show");
+        admSplashTitle.value = state.splashTitle;
+        admSplashSub.value = state.splashSub;
+        admSplashImgUrl.value = state.splashImg?.startsWith("http") ? state.splashImg : "";
+        admHotline.value = state.hotline;
+        admEmerg.value = state.emerg;
+        admComp.value = state.complaints;
+        admVersion.value = state.version;
+        fillAdminSelect();
+        adminErr.textContent = "";
+      } else {
+        adminErr.textContent = "الباسورد غير صحيح.";
+      }
+    };
+
+    slideFile.onchange = async () => { const f = slideFile.files?.[0]; if (f) { pendingSlideImg = await compressImageFile(f, 900, 0.72); admMsg.textContent = "صورة الشريحة جاهزة."; } };
+    admIconFile.onchange = async () => { const f = admIconFile.files?.[0]; if (f) { pendingIconImg = await compressImageFile(f, 420, 0.72); admMsg.textContent = "صورة الأيقونة جاهزة."; } };
+    admSplashFile.onchange = async () => { const f = admSplashFile.files?.[0]; if (f) { pendingSplashImg = await compressImageFile(f, 600, 0.75); admMsg.textContent = "شعار الدخول جاهز."; } };
+    admMenuFiles.onchange = async () => {
+      const files = Array.from(admMenuFiles.files || []);
+      if (!files.length) return;
+      pendingMenuImgs = await Promise.all(files.map(f => compressImageFile(f, 900, 0.68)));
+      admMsg.textContent = `تم تجهيز ${pendingMenuImgs.length} صور منيو.`;
+    };
+
+    addSlideBtn.onclick = () => {
+      const text = slideText.value.trim() || state.marquee;
+      const img = pendingSlideImg || (slideImg.value.startsWith("http") ? slideImg.value.trim() : "");
+      state.slides = [...(state.slides || []), { text, img }];
+      state.marquee = text;
+      pendingSlideImg = ""; slideText.value = ""; slideImg.value = ""; slideFile.value = "";
+      if (save()) { applyUI(); admMsg.textContent = "تمت إضافة الشريحة وتحديث العرض."; }
+    };
+    toggleMarqueeBtn.onclick = () => mediaMarquee.classList.toggle("paused");
+    clearSlidesBtn.onclick = () => { state.slides = [{ text: state.marquee, img: "" }]; if (save()) { applyUI(); admMsg.textContent = "تم مسح الشرائح."; } };
+
+    admSaveBtn.onclick = () => {
+      const extraMenu = admMenuUrls.value.split(",").map(s => s.trim()).filter(Boolean);
+      const iconSrc = pendingIconImg || admIconUrl.value.trim();
+      const menuList = [...pendingMenuImgs, ...extraMenu];
+      const splashSrc = pendingSplashImg || admSplashImgUrl.value.trim();
+
+      if (admMode.value === "edit") {
+        const target = state.items.find(x => x.id === Number(admTargetSelect.value));
+        if (target) {
+          if (admName.value.trim()) target.name = admName.value.trim();
+          if (admPhone.value.trim()) target.phone = admPhone.value.trim();
+          target.cat = admCat.value;
+          if (iconSrc) target.iconImg = iconSrc;
+          if (menuList.length) target.menuImgs = [...(target.menuImgs || []), ...menuList];
+        }
+      } else if (admName.value.trim()) {
+        state.items.unshift({
+          id: Date.now(), cat: admCat.value,
+          ico: admCat.value === "صيدلية" ? "💊" : admCat.value === "مندوب" ? "🛵" : admCat.value === "خدمة" ? "⚡" : "🍽️",
+          iconImg: iconSrc, name: admName.value.trim(), phone: admPhone.value.trim() || "01000000000", menuImgs: menuList
+        });
+      }
+
+      if (admSplashTitle.value.trim()) state.splashTitle = admSplashTitle.value.trim();
+      if (admSplashSub.value.trim()) state.splashSub = admSplashSub.value.trim();
+      if (splashSrc) state.splashImg = splashSrc;
+      if (admHotline.value.trim()) state.hotline = admHotline.value.trim();
+      if (admEmerg.value.trim()) state.emerg = admEmerg.value.trim();
+      if (admComp.value.trim()) state.complaints = admComp.value.trim();
+      if (admVersion.value.trim()) state.version = admVersion.value.trim();
+
+      pendingIconImg = ""; pendingMenuImgs = []; pendingSplashImg = "";
+      admName.value = ""; admPhone.value = ""; admIconUrl.value = ""; admMenuUrls.value = ""; admSplashImgUrl.value = "";
+      admIconFile.value = ""; admMenuFiles.value = ""; admSplashFile.value = "";
+
+      if (save()) { applyUI(); admMsg.textContent = "تم الحفظ ونشر التحديث وتفعيل زر Download."; }
+    };
+
+    admTriggerDl.onclick = () => { state.hasUpdate = true; if (save()) applyUI(); };
+    admLogoutBtn.onclick = () => { adminPanel.classList.remove("show"); adminLoginBox.style.display = "block"; adminPass.value = ""; };
+
+
+    const ACK_KEY = "torky_delivery_acked_ver_v4";
+    let pendingGateConfirm = false;
+
+    function normalizeVer(v) {
+      return String(v || "v1.0").trim().toLowerCase();
+    }
+
+    function syncUpdateGate() {
+      const targetVer = state.requiredVersion || state.version || "v1.0";
+      const ackedVer = localStorage.getItem(ACK_KEY) || "";
+      const blocked = Boolean(state.forceUpdate) && (normalizeVer(ackedVer) !== normalizeVer(targetVer));
+      gateVersion.textContent = `الإصدار المطلوب: ${targetVer}`;
+      gateDownloadBtn.href = TG_UPDATE_URL;
+      downloadBtn.classList.toggle("show", Boolean(state.hasUpdate || state.forceUpdate));
+      updateGate.classList.toggle("show", blocked);
+      if (blocked) {
+        splash.classList.add("hide");
+        splash.style.display = "none";
+      }
+    }
+
+    gateDownloadBtn.onclick = () => {
+      pendingGateConfirm = true;
+      gateMsg.style.color = "#4ade80";
+      gateMsg.textContent = "بعد ما تحمّل من التليجرام ارجع واضغط (تم التحديث — فتح التطبيق).";
+    };
+
+    gateConfirmBtn.onclick = () => {
+      if (!pendingGateConfirm) {
+        gateMsg.style.color = "#f87171";
+        gateMsg.textContent = "لازم تضغط على Download وتفتح رابط التليجرام الأول.";
+        return;
+      }
+      const targetVer = state.requiredVersion || state.version || "v1.0";
+      localStorage.setItem(ACK_KEY, targetVer);
+      pendingGateConfirm = false;
+      gateMsg.textContent = "";
+      syncUpdateGate();
+    };
+
+    admReleaseAllBtn.onclick = () => {
+      const nextVer = (admVersion.value || state.version || "v2.0").trim() || "v2.0";
+      state.version = nextVer;
+      state.requiredVersion = nextVer;
+      state.forceUpdate = true;
+      state.hasUpdate = true;
+      pendingGateConfirm = false;
+      if (save()) {
+        applyUI();
+        admMsg.textContent = `تم إطلاق تحديث إجباري للكل (${nextVer}) وإلزام الدخول للتليجرام.`;
+      }
+    };
+
+    admClearUpdateBtn.onclick = () => {
+      state.forceUpdate = false;
+      state.hasUpdate = false;
+      const curVer = state.requiredVersion || state.version || "v1.0";
+      localStorage.setItem(ACK_KEY, curVer);
+      pendingGateConfirm = false;
+      if (save()) {
+        applyUI();
+        admMsg.textContent = "تم إلغاء التحديث الإجباري وفتح التطبيق للجميع.";
+      }
+    };
+
+    const _origApplyUI = applyUI;
+    applyUI = function() {
+      _origApplyUI();
+      syncUpdateGate();
+    };
+    applyUI();
+  </script>
+
+    const LOCK_PUBLIC_ADMIN = new URLSearchParams(location.search).get("owner") !== "1" && !["127.0.0.1","localhost"].includes(location.hostname);
+    if (LOCK_PUBLIC_ADMIN && typeof adminLoginBox !== "undefined") {
+      adminLoginBox.innerHTML = '<div class="err">وضع المشاهدة فقط — التعديل متاح لصاحب التطبيق فقط.</div>';
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const gCtx = gameCanvas.getContext("2d");
+    let lane = 1, obstacles = [], gScoreVal = 0, gOver = false, gLoop = null;
+    const laneX = [65, 190, 315];
+
+    function resetGame() {
+      lane = 1; obstacles = []; gScoreVal = 0; gOver = false;
+      gScore.textContent = "النقاط: 0";
+    }
+    function drawGame() {
+      gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+      gCtx.strokeStyle = "rgba(255,255,255,.18)";
+      gCtx.setLineDash([12, 12]);
+      [127, 253].forEach(x => { gCtx.beginPath(); gCtx.moveTo(x, 0); gCtx.lineTo(x, 260); gCtx.stroke(); });
+      gCtx.setLineDash([]);
+
+      if (!gOver) {
+        if (Math.random() < 0.045) obstacles.push({ lane: Math.floor(Math.random() * 3), y: -24 });
+        obstacles.forEach(o => o.y += 4.2);
+        obstacles = obstacles.filter(o => o.y < 290);
+        for (const o of obstacles) {
+          if (o.lane === lane && o.y > 175 && o.y < 235) gOver = true;
+          gCtx.font = "28px serif";
+          gCtx.textAlign = "center";
+          gCtx.fillText("🚧", laneX[o.lane], o.y);
+        }
+        gScoreVal++;
+        gScore.textContent = `النقاط: ${gScoreVal}`;
+      } else {
+        gCtx.fillStyle = "#f87171";
+        gCtx.font = "bold 20px sans-serif";
+        gCtx.textAlign = "center";
+        gCtx.fillText("خبطت! دوس إعادة السباق", 190, 125);
+      }
+      gCtx.font = "34px serif";
+      gCtx.textAlign = "center";
+      gCtx.fillText("🛵", laneX[lane], 222);
+    }
+
+    function syncOnlineGate() {
+      const offline = !navigator.onLine;
+      offlineGate.classList.toggle("show", offline);
+      if (offline && !gLoop) { resetGame(); gLoop = setInterval(drawGame, 30); }
+      if (!offline && gLoop) { clearInterval(gLoop); gLoop = null; }
+    }
+    window.addEventListener("online", syncOnlineGate);
+    window.addEventListener("offline", syncOnlineGate);
+    gLeft.onclick = () => { lane = Math.max(0, lane - 1); };
+    gRight.onclick = () => { lane = Math.min(2, lane + 1); };
+    gRestart.onclick = resetGame;
+    retryNetBtn.onclick = syncOnlineGate;
+    syncOnlineGate();
+    </body>
+</html>
