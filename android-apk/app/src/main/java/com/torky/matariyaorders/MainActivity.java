@@ -7,9 +7,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private static final String APP_URL = "https://ahmedeltorky784-svg.github.io/matariya-orders-torky-elbalad/";
     private WebView webView;
 
