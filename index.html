@@ -723,51 +723,7 @@
     const laneX = [65, 190, 315];
 
     function resetGame() {
-      lane = 1; obstacles = []; gScoreVal = 0; gOver = false;
-      gScore.textContent = "النقاط: 0";
-    }
-    function drawGame() {
-      gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
-      gCtx.strokeStyle = "rgba(255,255,255,.18)";
-      gCtx.setLineDash([12, 12]);
-      [127, 253].forEach(x => { gCtx.beginPath(); gCtx.moveTo(x, 0); gCtx.lineTo(x, 260); gCtx.stroke(); });
-      gCtx.setLineDash([]);
-
-      if (!gOver) {
-        if (Math.random() < 0.045) obstacles.push({ lane: Math.floor(Math.random() * 3), y: -24 });
-        obstacles.forEach(o => o.y += 4.2);
-        obstacles = obstacles.filter(o => o.y < 290);
-        for (const o of obstacles) {
-          if (o.lane === lane && o.y > 175 && o.y < 235) gOver = true;
-          gCtx.font = "28px serif";
-          gCtx.textAlign = "center";
-          gCtx.fillText("🚧", laneX[o.lane], o.y);
-        }
-        gScoreVal++;
-        gScore.textContent = `النقاط: ${gScoreVal}`;
-      } else {
-        gCtx.fillStyle = "#f87171";
-        gCtx.font = "bold 20px sans-serif";
-        gCtx.textAlign = "center";
-        gCtx.fillText("خبطت! دوس إعادة السباق", 190, 125);
-      }
-      gCtx.font = "34px serif";
-      gCtx.textAlign = "center";
-      gCtx.fillText("🛵", laneX[lane], 222);
-    }
-
-    function syncOnlineGate() {
-      const offline = !navigator.onLine;
-      offlineGate.classList.toggle("show", offline);
-      if (offline && !gLoop) { resetGame(); gLoop = setInterval(drawGame, 30); }
-      if (!offline && gLoop) { clearInterval(gLoop); gLoop = null; }
-    }
-    window.addEventListener("online", syncOnlineGate);
-    window.addEventListener("offline", syncOnlineGate);
-    gLeft.onclick = () => { lane = Math.max(0, lane - 1); };
-    gRight.onclick = () => { lane = Math.min(2, lane + 1); };
-    gRestart.onclick = resetGame;
-    retryNetBtn.onclick = syncOnlineGate;
+      
     syncOnlineGate();
     </body>
 </html>
