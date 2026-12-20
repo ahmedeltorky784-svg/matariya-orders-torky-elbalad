@@ -640,6 +640,40 @@
       pendingGateConfirm = false;
       gateMsg.textContent = "";
       syncUpdateGate();
+
+    const APP_BUILD_VERSION = "v1.0";
+    const VERSION_JSON_URL = "./version.json";
+
+    async function checkRemoteForceUpdate() {
+      try {
+        const res = await fetch(`${VERSION_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        const reqVer = normalizeVer(remote.requiredVersion || remote.version || APP_BUILD_VERSION);
+        const curVer = normalizeVer(state.version || APP_BUILD_VERSION);
+        const mustBlock = Boolean(remote.forceUpdate) && (reqVer !== curVer);
+        const tgUrl = remote.telegramUrl || TG_UPDATE_URL;
+
+        if (mustBlock) {
+          state.forceUpdate = true;
+          state.hasUpdate = true;
+          state.requiredVersion = remote.requiredVersion || remote.version;
+          gateDownloadBtn.href = tgUrl;
+          downloadBtn.href = tgUrl;
+          gateVersion.textContent = `الإصدار المطلوب: ${state.requiredVersion} (نسختك: ${state.version})`;
+          updateGate.classList.add("show");
+          downloadBtn.classList.add("show");
+          splash.classList.add("hide");
+          splash.style.display = "none";
+          gateConfirmBtn.onclick = () => {
+            gateMsg.style.color = "#f87171";
+            gateMsg.textContent = "لازم تنزّل النسخة الجديدة من التليجرام وتثبّتها؛ التطبيق مقفول لحد صدور التحديث.";
+          };
+        }
+      } catch (_) {}
+    }
+    checkRemoteForceUpdate();
+
     };
 
     admReleaseAllBtn.onclick = () => {
