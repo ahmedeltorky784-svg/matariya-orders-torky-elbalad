@@ -1,20 +1,88 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TE Splash</title>
   <style>
-    html,body{margin:0;height:100%;background:#0a0a0a;display:grid;place-items:center;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
-    .wrap{text-align:center;animation:fadeIn .9s ease-out forwards;opacity:0}
-    .te{font-size:84px;font-weight:900;letter-spacing:10px;color:#fff;text-shadow:0 0 24px rgba(255,255,255,.35)}
-    .sub{margin-top:10px;font-size:15px;letter-spacing:5px;color:#e11d48;font-weight:700}
-    @keyframes fadeIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #07070a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    svg {
+      width: 190px;
+      height: 120px;
+      overflow: visible;
+    }
+    .stroke-t {
+      fill: rgba(255, 255, 255, 0);
+      stroke: #ffffff;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawT 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 fillT 0.45s ease 0.85s forwards;
+    }
+    .stroke-e {
+      fill: rgba(255, 77, 29, 0);
+      stroke: #ff4d1d;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 480;
+      stroke-dashoffset: 480;
+      animation: drawE 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards,
+                 fillE 0.45s ease 1.05s forwards;
+    }
+    .brand {
+      color: #f3f4f6;
+      letter-spacing: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: showBrand 0.55s ease 1.15s forwards;
+    }
+    @keyframes drawT { to { stroke-dashoffset: 0; } }
+    @keyframes drawE { to { stroke-dashoffset: 0; } }
+    @keyframes fillT { to { fill: #ffffff; filter: drop-shadow(0 0 14px rgba(255,255,255,0.28)); } }
+    @keyframes fillE { to { fill: #ff4d1d; filter: drop-shadow(0 0 16px rgba(255,77,29,0.45)); } }
+    @keyframes showBrand { to { opacity: 1; transform: translateY(0); } }
+    .fade-out {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="te">TE</div>
-    <div class="sub">TORKY ELBALAD</div>
+  <div class="wrap" id="scene">
+    <svg viewBox="0 0 240 120" aria-label="TE">
+      <!-- حرف T -->
+      <path class="stroke-t" d="M18 22 H112 V42 H76 V100 H54 V42 H18 Z" />
+      <!-- حرف E -->
+      <path class="stroke-e" d="M132 22 H218 V42 H154 V51 H208 V70 H154 V80 H220 V100 H132 Z" />
+    </svg>
+    <div class="brand">TORKY ELBALAD</div>
   </div>
+  <script>
+    setTimeout(() => {
+      document.getElementById('scene').classList.add('fade-out');
+    }, 2050);
+  </script>
 </body>
 </html>
