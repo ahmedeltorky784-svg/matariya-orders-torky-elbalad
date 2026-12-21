@@ -379,7 +379,7 @@
             canvas.width = Math.max(1, Math.round((img.width || maxW) * scale));
             canvas.height = Math.max(1, Math.round((img.height || maxW) * scale));
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            resolve(/* GIF_BYPASS_TE */ canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = () => resolve(String(reader.result || ""));
           img.src = String(reader.result || "");
@@ -729,5 +729,26 @@
   </script>
 
     
-    </body>
+    
+<script>
+// GIF_BYPASS_TE: keep animated GIF files intact on admin uploads
+(function(){
+  const ids = ["slideFile","admIconFile","admSplashFile","admMenuFiles"];
+  const origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    try { origSet(k, v); }
+    catch(e){ alert("حجم الصورة المتحركة (GIF) كبير على التخزين المحلي، جرّب GIF أصغر أو رابط مباشر."); }
+  };
+  document.addEventListener("change", function(ev){
+    const el = ev.target;
+    if(!el || !ids.includes(el.id) || !el.files || !el.files.length) return;
+    const f = el.files[0];
+    if(f.type === "image/gif" && f.size > 1500000){
+      alert("ملف GIF أكبر من 1.5MB؛ قد لا يُحفظ في المتصفح أو التطبيق.");
+    }
+  }, true);
+})();
+</script>
+
+</body>
 </html>
