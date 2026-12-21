@@ -120,6 +120,25 @@
   <meta name="theme-color" content="#991b1b" />
 </head>
 <body>
+<!-- TE_MATARIYA_HEADER -->
+<div class="te-top-bar">
+  <svg class="te-top-logo" viewBox="0 0 240 120" aria-label="TE">
+    <path class="te-t" d="M18 22 H112 V42 H76 V100 H54 V42 H18 Z" />
+    <path class="te-e" d="M132 22 H218 V42 H154 V51 H208 V70 H154 V80 H220 V100 H132 Z" />
+  </svg>
+  <span class="te-top-title">طلبات المطرية دقهلية</span>
+</div>
+<style>
+  .te-top-bar{position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:10px 14px;background:#07070a;border-bottom:1px solid rgba(255,255,255,.08);direction:rtl;font-family:system-ui,-apple-system,sans-serif}
+  .te-top-logo{width:46px;height:23px;flex-shrink:0}
+  .te-top-logo .te-t{fill:rgba(255,255,255,0);stroke:#fff;stroke-width:6;stroke-dasharray:420;stroke-dashoffset:420;animation:teDraw .8s ease forwards,teFillT .4s ease .75s forwards}
+  .te-top-logo .te-e{fill:rgba(255,77,29,0);stroke:#ff4d1d;stroke-width:6;stroke-dasharray:480;stroke-dashoffset:480;animation:teDraw .85s ease .2s forwards,teFillE .4s ease .9s forwards}
+  .te-top-title{color:#f3f4f6;font-size:15px;font-weight:800;white-space:nowrap}
+  @keyframes teDraw{to{stroke-dashoffset:0}}
+  @keyframes teFillT{to{fill:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.25))}}
+  @keyframes teFillE{to{fill:#ff4d1d;filter:drop-shadow(0 0 8px rgba(255,77,29,.45))}}
+</style>
+
     <div id="offlineGate">
     <div class="off-card">
       <h2 class="off-title">اتصل بالانترنت يجميل❤️😉</h2>
